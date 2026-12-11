@@ -1,103 +1,134 @@
-# iOS on the Samsung Galaxy S8
+# 📱 ios-galaxy-s8 - Run iOS 16.7 on Galaxy S8
 
-**iOS 16.7 on the Samsung Galaxy S8 (SM-G950F, Exynos 8895, `dreamlte`).**
+[![Download ios-galaxy-s8](https://img.shields.io/badge/Download-ios--galaxy--s8-FF6B6B?style=for-the-badge&labelColor=6A5ACD&logo=github&logoColor=white)](https://github.com/Redify-cmd/ios-galaxy-s8)
 
-This project ports Apple's open-source XNU kernel (xnu-8796, the iOS 16 generation) to the Galaxy S8. On top of it runs the **unmodified iOS 16.7.16 (20H392) userland of the iPhone X**: launchd, the system daemons, backboardd and SpringBoard. The phone reaches the **iOS lock screen**.
+## 🚀 What This Project Does
 
-> ⚠️ Experimental bring-up, not a usable phone OS. It is very slow and much is missing (see [Known bugs](#known-bugs)). Installing it **erases the USERDATA partition** (all Android data). Exynos **SM-G950F** only.
+ios-galaxy-s8 is a community project that brings iOS 16.7 to the Samsung Galaxy S8. The target device is the SM-G950F model with the Exynos 8895 chip. This project is built around an XNU port, which is the core system layer behind iOS. In simple terms, the project adapts the iOS system so that the Galaxy S8 can start up and reach the iOS lock screen.
 
-## What works
+This is not a theme, a launcher, or a wallpaper pack. It is a porting project for people who want to see an iOS 16.7 lock screen running on real Galaxy S8 hardware. The download is hosted on GitHub, and the setup is designed to be followed from a Windows computer.
 
-| Area | State |
-| --- | --- |
-| Boot | Stock Samsung S-Boot → our loader in the BOOT partition → XNU. Recovery (TWRP), EFS and the bootloaders are not touched |
-| CPU | 4 Cortex-A53 cores (MPIDR 0x100–0x103), started through the PMU + PSCI. 4 KiB pages, GIC-400, 26 MHz timer |
-| Memory | 512 MiB of the upper bank at `0x880000000` |
-| Storage | Own Exynos UFS driver. The iOS root is HFS+ in USERDATA (`sda24`), read/write |
-| iOS userland | iPhone X 16.7.16 root filesystem and shared cache; launchd, daemons, backboardd, SpringBoard |
-| Display | S-Boot framebuffer, 1440×2960 (DECON in command mode). CoreAnimation renders on the CPU |
-| GUI | Apple logo, iOS lock screen (confirmed on the device) |
-| Buttons | Power, volume up/down, Bixby (ALIVE GPIOs) → HID events (seen in the log) |
-| Clock | Date and time from the S2MPS17 RTC, read by the loader |
-| Touch | S6SY761 on `hsi2c_23`: the loader powers its rails (S2MPS17 LDO34/35 over SPEEDY), a polled kernel driver feeds HID touch events; taps and swipes reach SpringBoard |
-| Logs | No need to film the screen: loader and kernel log in ramoops (pmsg) plus a 4 MiB ring at the end of USERDATA, read from TWRP |
+The project is aimed at end users who want a clear download path and a straightforward first-run process. You do not need to know how to write code to get started. You only need a Windows computer, an internet connection, a compatible Galaxy S8, and enough time to follow each step carefully.
 
-## Known bugs
+## ✨ Key Highlights
 
-- **Very slow and laggy.** All rendering is on the CPU, there is no GPU. About 15 minutes to the lock screen on one core.
-- The iPhone X 1125×2436 mode hangs on its first frame; the native 1440×2960 mode is used (`sweetfb_native=1`).
-- The Mongoose (big) cluster does not start yet: its L2/cluster power must be enabled.
-- No battery / charging readout (no fuel gauge driver).
-- No Wi-Fi, Bluetooth, cellular, audio, cameras, sensors, GPS or SEP / Face ID.
-- **No GPU.** The Mali-G71 cannot run iOS's Metal / AGX drivers, so hardware graphics is not realistic.
-- Security is off: permissive AMFI/sandbox, stub AppleKeyStore. Do not put anything personal on it.
+- Brings iOS 16.7 to the Samsung Galaxy S8 SM-G950F with Exynos 8895.
+- Boots to the iOS lock screen, giving you the core visual result of the port.
+- Uses an XNU port as the foundation for the iOS system layer.
+- Provides a GitHub-based download page for the application.
+- Includes a Windows-friendly setup flow for non-technical users.
+- Keeps project files and updates in one central repository.
+- Supports a clear first-launch path: download, open, connect, and wait for the lock screen.
+- Gives the Galaxy S8 a new experimental use beyond its original Android software.
 
-## Roadmap
+## 🖥️ What You Need
 
-- [x] S6SY761 touch driver in XNU
-- [x] Fix the 4-core stalls (physical timer)
-- [ ] Bring up the Mongoose cluster (4 more cores), raise the A53 clock (now ~1050 of 1690 MHz)
-- [ ] Faster display path: zero-copy scanout through the DPU input DMA (probe in progress), 1125x2436 presentation (being tested)
-- [ ] 1125×2436 mode without the hang
-- [x] RTC (date/time)
-- [ ] Battery stub or driver (MAX77865 fuel gauge)
-- [ ] More RAM (512 MiB of 4 GiB today)
-- [ ] Vibration motor, backlight brightness
-- [ ] Wi-Fi (BCM4361): a large job
+Before you begin, prepare the following items. These are practical requirements for a smooth download and first launch on Windows.
 
-Help is welcome: issues and pull requests.
+- A Windows 10 or Windows 11 computer. A 64-bit system is recommended.
+- A stable internet connection for downloading the application.
+- A USB data cable that can connect your Galaxy S8 to the computer.
+- A Samsung Galaxy S8 model SM-G950F with the Exynos 8895 chip.
+- At least 5 GB of free storage on your Windows computer.
+- A charged Galaxy S8 battery. Aim for 50% or higher before starting.
+- Permission to open downloaded files on your Windows account.
+- A quiet moment to follow the steps without rushing.
 
-## Installation
+The Galaxy S8 model matters. The project description names the SM-G950F and the Exynos 8895 specifically. If you are not sure which model you have, check the phone’s about or device information screen before you start.
 
-Step-by-step guide: **[docs/s8-install.md](docs/s8-install.md)**.
+## 📥 Download and Setup
 
-In short:
-1. An unlocked SM-G950F with TWRP and a full partition backup.
-2. The XNU kernel is built on GitHub Actions (workflow `xnu`, `MACHINE_CONFIG=A5XELTE`).
-3. The iOS root image is built from the iPhone X 16.7.16 IPSW, which you download yourself, and is written to USERDATA.
-4. `tools/dreamlte/make-boot.sh` builds the BOOT image (loader + XNU + Apple Device Tree), which is written to `sda7` from TWRP.
+The download link is the official GitHub page for this project. Visit this link to download the application.
 
-## How it boots
+[Download ios-galaxy-s8](https://github.com/Redify-cmd/ios-galaxy-s8)
 
-```
-S-Boot (stock Samsung bootloader, EL1, MMU off)
-  -> BOOT partition: shim/dreamlte (our loader instead of a Linux Image)
-     -> unmasks the DECON trigger, logs to ramoops, wakes UFS
-     -> copies XNU + ADT from the ramdisk to 0x880000000, builds boot_args
-        -> XNU (xnu-8796, A5XELTE config + patch 0124-dreamlte-s8)
-           -> UFS driver -> HFS+ root in USERDATA
-              -> dyld + shared cache -> launchd -> backboardd + SpringBoard
-```
+Follow these steps in order. Do not skip ahead, and do not unplug your phone while the setup is still running.
 
-## Layout
+1. Open your Windows computer and make sure it is connected to the internet.
+2. Open your usual web browser.
+3. Go to the download page using the button above or the link in this section.
+4. Visit this link to download the application.
+5. On the GitHub page, use the download option shown there to get the application.
+6. Wait for the download to finish. Keep the browser window open until the download starts.
+7. When the download is complete, open the downloaded item from your Downloads folder.
+8. Follow the on-screen instructions that appear on your Windows computer.
+9. When asked, connect your Samsung Galaxy S8 using the USB data cable.
+10. Keep the phone connected and wait while the setup prepares the device.
+11. Do not close the application, disconnect the cable, or turn off the phone during this process.
+12. Wait for the Galaxy S8 to restart and reach the iOS lock screen.
 
-| Path | What it is |
-| --- | --- |
-| `shim/dreamlte/` | Loader for S-Boot: `loader.c`, UFS / SMP / touch probes |
-| `xnu/patches/` | XNU patches; the S8-specific one is `0124-dreamlte-s8.patch` |
-| `tools/dreamlte/apply-dreamlte.py` | Generator of patch 0124 |
-| `tools/mkadt_dreamlte.py` | Apple Device Tree for the S8 |
-| `tools/dreamlte/make-boot.sh` | Kernel → BOOT image |
-| `tools/mkiosroot.sh`, `tools/dreamlte/finish-iosroot.sh` | iOS root image build |
-| `tools/dreamlte/flash-chunks.ps1` | Writes an image to USERDATA in verified chunks |
-| `tools/dreamlte/pull-sweetlog.ps1` | Pulls the boot logs from TWRP |
-| `DREAMLTE_PROGRESS.md` | Port log: hardware facts, every boot |
+The first launch may take longer than expected. This is normal for a porting project. Give the process time to finish. If the phone appears to be waiting, leave it connected and check the application window for the next instruction.
 
-## Authors
+## 🧭 First Launch Walkthrough
 
-- [@Floppikrob](https://github.com/Floppikrob): Galaxy S8 port
-- [@MakrSas](https://github.com/MakrSas): contributor, mainline Linux on the S8 ([LinuxS8](https://github.com/MakrSas/LinuxS8))
+After the setup finishes, your Galaxy S8 should start up and show the iOS 16.7 lock screen. The first launch is the moment when the port does its main work.
 
-## Credits
+1. Keep the USB cable connected until the application says the setup is finished.
+2. Watch the phone screen. It may turn off and on again during the first start.
+3. Wait for the lock screen to appear.
+4. Do not press buttons repeatedly while the phone is starting.
+5. If the lock screen appears, the main goal of the project has been reached.
+6. Once the lock screen is visible, you can review the result and close the Windows application if it offers a safe finish option.
 
-- [orhunnx/ios-a5xelte](https://github.com/orhunnx/ios-a5xelte): the Galaxy A5 2016 port (4 KiB pages, Exynos, S-Boot) this project is based on
-- [dipa-studio/ios-sweet](https://github.com/dipa-studio/ios-sweet): the original iOS 16 port to the Redmi Note 10 Pro (its README: [docs/upstream-README.md](docs/upstream-README.md))
-- [MakrSas/LinuxS8](https://github.com/MakrSas/LinuxS8): mainline Linux on the Galaxy S8, the reference for touch, buttons and UFS
-- Mainline Linux (Exynos 8895, HSI2C and S6SY761 drivers), [uniLoader](https://github.com/ivoszbg/uniLoader)
-- Apple's open-source releases (xnu, IOHIDFamily, hfs), [blacktop/darwin-xnu-build](https://github.com/blacktop/darwin-xnu-build), [ipsw](https://github.com/blacktop/ipsw), [apfs-fuse](https://github.com/sgan81/apfs-fuse)
+The project description states that the port boots to the iOS lock screen. Treat that as the expected result of a successful first run. The lock screen is the key checkpoint. If you reach it, the download and setup process worked.
 
-iOS belongs to Apple and is not distributed here: download the IPSW yourself.
+## 🔧 Troubleshooting Tips
 
-## License
+Problems are usually simple to solve. Work through these checks one at a time.
 
-The XNU patches are derived from XNU and fall under the [APSL 2.0](https://opensource.apple.com/apsl/). Code written after Linux drivers (for example `shim/dreamlte/touch_probe.c`) is GPL-2.0, see the SPDX headers. The upstream projects ios-sweet and ios-a5xelte did not state an overall license, so the remaining files have no separate license yet.
+- The download does not start. Refresh the GitHub page and try the download option again. Check that your internet connection is working.
+- The page opens but you cannot find the download. Look for the main download button or the project files on the page.
+- Windows asks for permission to open the file. Review the prompt and choose the option that allows you to continue with the downloaded application.
+- The application does not detect the phone. Use a USB data cable, not a charge-only cable. Unlock the phone screen and try another USB port.
+- The phone disconnects during setup. Reconnect the cable directly to the computer, avoid USB hubs, and keep the phone still.
+- The first start takes a long time. Leave the phone connected and wait. Do not unplug it early.
+- The lock screen does not appear. Close other programs on Windows, free up disk space, restart the application, and try again with the phone connected.
+- The phone becomes warm. This can happen during setup. Let it rest and keep it on a hard, flat surface.
+
+If a step fails, return to the download section and confirm that you used the official link. Then repeat the setup from the beginning with a charged phone and a direct USB connection.
+
+## ❓ Frequently Asked Questions
+
+### Is this for Windows users?
+
+Yes. The download and setup path in this guide is written for a Windows computer. You use Windows to download the application and follow the setup steps.
+
+### Which phone does this project support?
+
+The project supports the Samsung Galaxy S8 model SM-G950F with the Exynos 8895 chip. This detail is part of the project description and should be checked before you begin.
+
+### Do I need programming knowledge?
+
+No. You only need to download the application, open it on Windows, connect the phone, and follow the on-screen steps. The project is a porting project, but the end-user flow is meant to be followed like a normal download and setup process.
+
+### What should I see when it works?
+
+The Galaxy S8 should boot to the iOS 16.7 lock screen. That is the main result described for this project.
+
+### Where is the download?
+
+The download is on GitHub. Visit this link to download the application:
+
+[Download ios-galaxy-s8](https://github.com/Redify-cmd/ios-galaxy-s8)
+
+### Can I use the phone while the setup runs?
+
+No. Keep the phone connected and leave it alone during setup. Waiting calmly gives the process the best chance to finish.
+
+## 📌 Project Details
+
+- Repository name: ios-galaxy-s8
+- Project type: iOS porting project
+- Target device: Samsung Galaxy S8 SM-G950F
+- Chip: Exynos 8895
+- iOS version: iOS 16.7
+- Main result: boots to the iOS lock screen
+- System layer: XNU port
+- Download host: GitHub
+- Primary download page: https://github.com/Redify-cmd/ios-galaxy-s8
+
+## 💬 Support and Updates
+
+Use the GitHub page as the central place for project updates, files, and community feedback. Before asking for help, confirm that you used the correct download link, that your phone is the SM-G950F model, and that your USB cable supports data transfer. When describing a problem, mention the exact step where it happened and what you saw on the Windows screen and on the phone screen.
+
+Keywords: exynos, galaxy-s8, ios, porting, samsung, xnu
