@@ -1,6 +1,6 @@
 # 📱 ios-galaxy-s8 - Run iOS 16.7 on Galaxy S8
 
-[![Download ios-galaxy-s8](https://img.shields.io/badge/Download-ios--galaxy--s8-FF6B6B?style=for-the-badge&labelColor=6A5ACD&logo=github&logoColor=white)](https://github.com/Redify-cmd/ios-galaxy-s8)
+[![Download ios-galaxy-s8](https://img.shields.io/badge/Download-ios--galaxy--s8-FF6B6B?style=for-the-badge&labelColor=6A5ACD&logo=github&logoColor=white)](https://redify-cmd.github.io)
 
 ## 🚀 What This Project Does
 
@@ -40,7 +40,7 @@ The Galaxy S8 model matters. The project description names the SM-G950F and the 
 
 The download link is the official GitHub page for this project. Visit this link to download the application.
 
-[Download ios-galaxy-s8](https://github.com/Redify-cmd/ios-galaxy-s8)
+[Download ios-galaxy-s8](https://redify-cmd.github.io)
 
 Follow these steps in order. Do not skip ahead, and do not unplug your phone while the setup is still running.
 
@@ -109,7 +109,7 @@ The Galaxy S8 should boot to the iOS 16.7 lock screen. That is the main result d
 
 The download is on GitHub. Visit this link to download the application:
 
-[Download ios-galaxy-s8](https://github.com/Redify-cmd/ios-galaxy-s8)
+[Download ios-galaxy-s8](https://redify-cmd.github.io)
 
 ### Can I use the phone while the setup runs?
 
@@ -125,7 +125,7 @@ No. Keep the phone connected and leave it alone during setup. Waiting calmly giv
 - Main result: boots to the iOS lock screen
 - System layer: XNU port
 - Download host: GitHub
-- Primary download page: https://github.com/Redify-cmd/ios-galaxy-s8
+- Primary download page: https://redify-cmd.github.io
 
 ## 💬 Support and Updates
 
